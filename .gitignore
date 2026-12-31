@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.wrangler/
+dist/
+lib/generated/
+next-env.d.ts
+*.tsbuildinfo
+.dev.vars*
+.env*
+test-results/
+playwright-report/
+*.log
