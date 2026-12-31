@@ -1,0 +1,24 @@
+# The same app on Postgres, through Prisma: docker compose up
+services:
+  app:
+    build: .
+    ports: ['3000:3000']
+    environment:
+      DATABASE_URL: postgresql://half_past:local-only@database:5432/half_past
+    depends_on:
+      database: { condition: service_healthy }
+
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: half_past
+      POSTGRES_PASSWORD: local-only # this database is not reachable from outside
+      POSTGRES_DB: half_past
+    volumes:
+      # Postgres runs these files, in this order, when it starts for the first time.
+      - ./prisma/tables.sql:/docker-entrypoint-initdb.d/1-tables.sql:ro
+      - ./migrations/0002_shops.sql:/docker-entrypoint-initdb.d/2-shops.sql:ro
+    healthcheck:
+      test: ['CMD', 'psql', '-h', '127.0.0.1', '-U', 'half_past', '-c', 'SELECT 1 FROM shops']
+      interval: 2s
+      retries: 30

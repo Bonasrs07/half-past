@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "half-past",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-17",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "half-past",
+      "database_id": "706270c1-1471-4f9b-b503-9b7f6b7878f3" // the live demo; yours comes from `wrangler d1 create half-past`
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "half-past",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo: appointment booking where the database makes a double booking impossible",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@fontsource-variable/overpass": "^6.0.2",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@cloudflare/workers-types": "^5.20261227.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prisma": "^7.10.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "scripts": {
+    "build": "next build",
+    "build:pages": "next build && node scripts/pages.mjs",
+    "preview": "wrangler d1 migrations apply half-past --local && wrangler pages dev --port 4173",
+    "demo": "npm run build:pages && npm run preview",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "deploy": "npm run build:pages && wrangler d1 migrations apply half-past --remote && wrangler pages deploy --branch main",
+    "postinstall": "prisma generate"
+  }
+}
