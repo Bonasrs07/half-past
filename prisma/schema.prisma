@@ -1,0 +1,94 @@
+// Used by the Docker version, with Postgres. migrations/0001_tables.sql holds the same tables for D1.
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Days are 'YYYY-MM-DD' and minutes count from midnight, both on the shop's own clock.
+model Shop {
+  id           String    @id
+  slug         String    @unique
+  name         String
+  timeZone     String    @map("time_zone")
+  opensAt      Int       @map("opens_at")
+  closesAt     Int       @map("closes_at")
+  closedOn     Int       @map("closed_on") // day of the week, 0 is Sunday
+  ownerKeyHash String    @unique @map("owner_key_hash")
+  staff        Staff[]
+  services     Service[]
+  bookings     Booking[]
+
+  @@map("shops")
+}
+
+model Staff {
+  id       String    @id
+  shopId   String    @map("shop_id")
+  name     String
+  breakAt  Int       @map("break_at") // one hour long
+  shop     Shop      @relation(fields: [shopId], references: [id])
+  bookings Booking[]
+
+  @@unique([shopId, id])
+  @@map("staff")
+}
+
+model Service {
+  id       String    @id
+  shopId   String    @map("shop_id")
+  name     String
+  minutes  Int
+  shop     Shop      @relation(fields: [shopId], references: [id])
+  bookings Booking[]
+
+  @@unique([shopId, id])
+  @@map("services")
+}
+
+model Booking {
+  id        String        @id
+  shopId    String        @map("shop_id")
+  staffId   String        @map("staff_id")
+  serviceId String        @map("service_id")
+  customer  String
+  day       String
+  minute    Int
+  codeHash  String        @unique @map("code_hash")
+  byVisitor Boolean       @map("by_visitor")
+  createdAt BigInt        @map("created_at") // milliseconds since 1970
+  shop      Shop          @relation(fields: [shopId], references: [id])
+  // Two columns each, so a booking can't point at a person or a service of another shop.
+  staff     Staff         @relation(fields: [shopId, staffId], references: [shopId, id])
+  service   Service       @relation(fields: [shopId, serviceId], references: [shopId, id])
+  quarters  HeldQuarter[]
+
+  @@index([shopId, day])
+  @@map("bookings")
+}
+
+// One row for each quarter of an hour that a booking holds. The primary key is what makes a
+// double booking impossible: one person, one day, one quarter, one row.
+model HeldQuarter {
+  staffId   String  @map("staff_id")
+  day       String
+  minute    Int
+  bookingId String  @map("booking_id")
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@id([staffId, day, minute])
+  @@index([bookingId])
+  @@map("held_quarters")
+}
+
+// Which days already got their invented bookings (lib/demo.ts).
+model DemoDay {
+  shopId String @map("shop_id")
+  day    String
+
+  @@id([shopId, day])
+  @@map("demo_days")
+}
